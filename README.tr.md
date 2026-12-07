@@ -12,6 +12,10 @@ Bu galeride ChatGPT konuşmasına yerleşen bileşenleri ve bu bileşenlere veri
 | Kitchen sink lite | Tema ve görünüm durumunu okuma, `setWidgetState` ile kaydetme ve bileşenden `callTool` çağırma | [Node.js](kitchen_sink_server_node/) · [Python](kitchen_sink_server_python/) |
 | Kimlik doğrulama | Oturum gerektiren araç çağrılarını uygulama | [Python](authenticated_server_python/README.md) |
 
+## Türkçe sepeti deneme
+
+[Alışveriş sepeti bileşeni](src/shopping-cart/) ChatGPT dili Türkçe olduğunda ürünleri, düğmeleri ve ekran okuyucu etiketlerini Türkçe gösterir. Uygulamayı ChatGPT dışında açarsanız sayfa veya tarayıcı dili kullanılır. **Yumurta** kartında **Ekle** düğmesine basıp miktarı değiştirebilirsiniz. Arayüz dili değiştiğinde sepetteki ürünlerin kimliği ve adedi korunur.
+
 ## Galeriyi çalıştırma
 
 Node.js 18 veya üzeri, pnpm ve Python örnekleri için Python 3.10 veya üzeri gerekir. Depo kökünde şu komutları çalıştırın.

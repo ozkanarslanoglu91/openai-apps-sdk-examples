@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { useOpenAiGlobal } from "../use-openai-global";
 import { useWidgetState } from "../use-widget-state";
 import { AvocadoIcon, BreadIcon, EggIcon, JarIcon, TomatoIcon } from "./icons";
+import { cartItemLabel, cartMessages } from "./messages";
 
 type CartItem = {
   name: string;
@@ -54,25 +55,21 @@ function JsonPanel({ label, value }: { label: string; value: unknown }) {
 const suggestedItems = [
   {
     name: "Eggs",
-    description: "Breakfast basics",
     Icon: EggIcon,
   },
   {
     name: "Bread",
-    description: "Fresh and toasty",
     Icon: BreadIcon,
   },
   {
     name: "Tomatoes",
-    description: "Juicy and bright",
     Icon: TomatoIcon,
   },
   {
     name: "Avocados",
-    description: "Perfectly ripe",
     Icon: AvocadoIcon,
   },
-];
+] as const;
 
 const iconMatchers = [
   { keywords: ["egg", "eggs"], Icon: EggIcon },
@@ -82,6 +79,10 @@ const iconMatchers = [
 ];
 
 function App() {
+  const hostLocale = useOpenAiGlobal("locale");
+  const messages = cartMessages(
+    hostLocale || document.documentElement.lang || navigator.language
+  );
   const toolOutput = useOpenAiGlobal("toolOutput");
   const toolResponseMetadata = useOpenAiGlobal("toolResponseMetadata");
   const widgetState = useOpenAiGlobal("widgetState");
@@ -252,9 +253,9 @@ function App() {
               })()}
             </div>
             <div>
-              <p className="text-sm font-semibold text-black">{item.name}</p>
+              <p className="text-sm font-semibold text-black">{cartItemLabel(item.name, messages)}</p>
               <p className="text-xs text-black/60">
-                Qty <span className="font-mono">{item.quantity ?? 0}</span>
+                {messages.quantity} <span className="font-mono">{item.quantity ?? 0}</span>
               </p>
             </div>
           </div>
@@ -263,7 +264,7 @@ function App() {
               type="button"
               onClick={() => adjustQuantity(item.name, -1)}
               className="h-8 w-8 rounded-full border border-black/30 text-lg font-semibold text-black/70 transition hover:bg-white"
-              aria-label={`Decrease ${item.name}`}
+              aria-label={messages.decrease(cartItemLabel(item.name, messages))}
             >
               -
             </button>
@@ -271,7 +272,7 @@ function App() {
               type="button"
               onClick={() => adjustQuantity(item.name, 1)}
               className="h-8 w-8 rounded-full border border-black/30 text-lg font-semibold text-black/70 transition hover:bg-white"
-              aria-label={`Increase ${item.name}`}
+              aria-label={messages.increase(cartItemLabel(item.name, messages))}
             >
               +
             </button>
@@ -281,7 +282,7 @@ function App() {
     </div>
   ) : (
     <div className="rounded-2xl border border-dashed border-black/40 bg-[#fffaf5] p-6 text-center text-sm text-black/60">
-      Your cart is empty. Add a few items to get started.
+      {messages.empty}
     </div>
   );
 
@@ -291,6 +292,7 @@ function App() {
       style={{
         fontFamily: '"Trebuchet MS", "Gill Sans", "Lucida Grande", sans-serif',
       }}
+      lang={messages.language}
       data-theme="light"
     >
       <style>{animationStyles}</style>
@@ -300,14 +302,13 @@ function App() {
           style={{ animation: "fadeUp 0.6s ease-out both" }}
         >
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-black/60">
-            Simple cart
+            {messages.eyebrow}
           </p>
           <h1 className="text-2xl font-semibold tracking-tight">
-            Pick a few essentials
+            {messages.heading}
           </h1>
           <p className="text-sm text-black/70">
-            Update your cart through the chat or tap to add a suggestion or
-            adjust quantities.
+            {messages.instructions}
           </p>
         </header>
 
@@ -321,11 +322,11 @@ function App() {
           <section className="space-y-4">
             <header className="flex items-center justify-between">
               <p className="text-sm font-semibold uppercase tracking-widest text-black/70">
-                Suggested items
+                {messages.suggested}
               </p>
             </header>
             <div className="grid gap-4 sm:grid-cols-2">
-              {suggestedItems.map(({ name, description, Icon }, index) => (
+              {suggestedItems.map(({ name, Icon }, index) => (
                 <div
                   key={name}
                   className="flex items-center justify-between gap-3 rounded-2xl border border-black/20 bg-[#fffaf5] p-4"
@@ -340,9 +341,9 @@ function App() {
                     </div>
                     <div>
                       <p className="text-base font-semibold text-black">
-                        {name}
+                        {messages.products[name][0]}
                       </p>
-                      <p className="text-xs text-black/60">{description}</p>
+                      <p className="text-xs text-black/60">{messages.products[name][1]}</p>
                     </div>
                   </div>
                   <button
@@ -350,7 +351,7 @@ function App() {
                     onClick={() => addItem(name)}
                     className="rounded-full bg-amber-200 px-3 py-1.5 text-xs font-semibold text-black transition hover:bg-amber-300"
                   >
-                    Add
+                    {messages.add}
                   </button>
                 </div>
               ))}
@@ -360,10 +361,10 @@ function App() {
           <section className="space-y-4">
             <header className="flex items-center justify-between">
               <p className="text-sm font-semibold uppercase tracking-widest text-black/70">
-                Cart
+                {messages.cart}
               </p>
               <span className="text-xs text-black/60">
-                {cartItems.length} items
+                {messages.count(cartItems.length)}
               </span>
             </header>
             {itemCards}
@@ -372,7 +373,7 @@ function App() {
               disabled={cartItems.length === 0}
               className="w-full rounded-2xl border border-black/30 bg-white py-3 text-sm font-semibold text-black/70 transition hover:border-black/50 disabled:cursor-not-allowed disabled:opacity-70"
             >
-              Check out
+              {messages.checkout}
             </button>
           </section>
         </div>
@@ -380,9 +381,9 @@ function App() {
         <section className="space-y-3">
           <header className="flex items-center justify-between">
             <p className="text-sm font-semibold uppercase tracking-widest text-black/70">
-              Widget state & output
+              {messages.state}
             </p>
-            <span className="text-xs text-black/60">Debug view</span>
+            <span className="text-xs text-black/60">{messages.debug}</span>
           </header>
           <div className="grid gap-4 lg:grid-cols-2">
             <JsonPanel label="window.openai.widgetState" value={cartState} />
